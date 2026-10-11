@@ -152,7 +152,7 @@ class Course < ApplicationRecord
         end
         # Log newly created and existing users for new enrollments
         (new_enrollments.map(&:user) + new_users).uniq.each do |u|
-          Log.create event_id: event.id, loggable_id: e.user.id, loggable_type: 'User'
+          Log.create event_id: event.id, loggable_id: u.id, loggable_type: 'User'
         end
       end
     end

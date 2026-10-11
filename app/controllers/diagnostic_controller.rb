@@ -1,7 +1,5 @@
 class DiagnosticController < ApplicationController
 
-  before_action :authenticate_user!, if: -> { !demo_mode? }
-
   # include ExportHelper
   def index
     # @assignments = read_json 'game_design_assignments.json'

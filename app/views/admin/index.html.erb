@@ -4,7 +4,12 @@
   <div class="alert alert-info"><%= params[:message] %></div>
 <% end %>
 
+<% if demo_mode? %>
+  <div class="alert alert-warning">Demo mode: these settings point at simulated Canvas, OnCampus and OneRoster APIs and can't be changed.</div>
+<% end %>
+
 <%= form_with model: @admin_settings do |form| %>
+  <fieldset <%= 'disabled' if demo_mode? %>>
   <div class="field">
     <%= form.label :canvas_path, 'Canvas Path' %>
     <%= form.text_field :canvas_path, class: 'form-control' %>
@@ -86,6 +91,7 @@
   <%= link_to 'Test OneRoster Connection', test_oneroster_api_path %>
   <br><br>
   <%= form.submit class: 'btn btn-primary', style: 'font-size: 1.125rem; padding: 0.5rem' %>
+  </fieldset>
 <% end %>
 <br>
 Last updated <%= time_ago_in_words(@admin_settings.updated_at) %> ago: <%= @admin_settings.updated_at %>

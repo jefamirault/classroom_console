@@ -404,7 +404,7 @@ class Section < ApplicationRecord
     parameters = "&schoolYear=#{AdminSetting.first.sis_school_year}&levelNum=#{AdminSetting.first.sis_level_num}"
     response = on_api_get 'academics/section', parameters, options
     if response.code == '200'
-      JSON.parse(response.body).uniq!
+      JSON.parse(response.body).uniq
     else
       raise "Error while requesting Section data via ON API. Parameters: \"#{parameters}\" #{response.body}"
     end

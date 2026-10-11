@@ -1,7 +1,5 @@
 class OnApiController < ApplicationController
 
-  before_action :authenticate_user!, if: -> { !demo_mode? }
-
   def index
 
   end

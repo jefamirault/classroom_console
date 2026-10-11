@@ -1,6 +1,5 @@
 class CoursesController < ApplicationController
 
-  before_action :authenticate_user!, if: -> { !demo_mode? }
   before_action :set_course, only: [:show, :edit, :update, :destroy]
 
   # GET /courses
@@ -90,11 +89,6 @@ class CoursesController < ApplicationController
 
   def sync_canvas_courses
     Course.sync_canvas_courses
-    redirect_to courses_path
-  end
-
-  def generate_sample_data
-    generate_sample if ENV['DEMO']
     redirect_to courses_path
   end
 

@@ -4,6 +4,10 @@ class AdminController < ApplicationController
   end
 
   def update
+    if demo_mode?
+      return redirect_to admin_path(message: 'Settings are locked in demo mode. The demo always uses its simulated APIs.')
+    end
+
     @admin_settings = AdminSetting.first_or_create
     @admin_settings.update(admin_params)
     redirect_to admin_path

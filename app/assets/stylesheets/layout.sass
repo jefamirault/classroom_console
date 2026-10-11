@@ -1,5 +1,6 @@
 $green: #234f33
 $gold: #f4ae3e
+$demo: #6f42c1
 $line-height: 64px
 
 html
@@ -81,6 +82,17 @@ header
       letter-spacing: -0.5px
       padding: 0 0 0 3.5rem
       cursor: default
+    #demoBadge
+      margin-left: 1rem
+      padding: 0.2rem 0.75rem
+      border-radius: 999px
+      background: $demo
+      color: white
+      font-size: 1rem
+      font-weight: 700
+      letter-spacing: 0.08em
+      text-transform: uppercase
+      cursor: help
 
 button.collapseSidebar
   width: 5rem
@@ -107,6 +119,26 @@ a.breadcrumb
   color: $green
 svg.breadcrumb
   height: 46px
+
+#demoBanner
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 0.5em 1.5em
+  padding: 0.75em 3vw
+  background: $demo
+  color: white
+  font-size: 1.05rem
+  .demoMessage
+    flex: 1 1 24em
+  .demoReset
+    display: inline-flex
+    gap: 0.5em
+    .custom-select
+      width: auto
+  .demoNotice
+    flex-basis: 100%
+    font-weight: 500
 
 #masqueradeBanner
   padding: 0.5em 3vw

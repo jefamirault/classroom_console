@@ -68,6 +68,14 @@ User.sync_canvas_users
 ### SKY APIs (Future Phase)
 - Planned but not yet integrated
 
+### Demo Mode (issue #8, phase 1)
+- **Enable**: `DEMO_MODE=true`. Only on a disposable instance: `DemoMode.reset!` truncates every table.
+- **Fake APIs**: `lib/demo_http_interceptor.rb` is prepended to `Net::HTTP` (`config/initializers/demo_mode.rb`). Requests to `canvas.demo.invalid`, `oncampus.demo.invalid` and `oneroster.demo.invalid` are answered in process by `DemoMode::FakeCanvas`, `FakeOnCampus` and `FakeOneRoster` (`app/services/demo_mode/`). Every other host raises `DemoMode::OutboundRequestBlocked`. Fake API state lives in the `demo_records` table.
+- **Mock data**: `DemoMode::Scenario` presets (`small_school`, `two_block`). `DemoMode::Loader` wipes the DB, seeds the fake APIs, then runs the real sync code, so Events, Logs and GradeChanges come from real code paths.
+- **Load/reset**: the "Reset demo" button in the demo banner (`POST /demo/reset`, only routed in demo mode) or `DEMO_MODE=true bin/rails demo:reset[two_block]`.
+- **Auth**: every visitor is signed in as the demo admin (`DemoMode.admin_user`). `/admin` settings are read-only.
+- **Not yet**: per-visitor isolation (browser-local storage is being considered), simulated ongoing activity, and scheduled resets.
+
 ## Background Jobs
 
 Managed via **Sidekiq** (Redis-backed):

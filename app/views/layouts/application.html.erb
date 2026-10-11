@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Classroom Console</title>
+    <title>Classroom Console<%= ' (Demo)' if demo_mode? %></title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -22,12 +22,16 @@
       <div id="logoContainer">
         <%#= image_tag 'autofauna_icon.png' %>
         <div id="logoText"><a class="navbar-brand" href="<%= root_path %>">Classroom Console</a></div>
+        <% if demo_mode? %>
+          <span id="demoBadge" title="Sample data and simulated APIs. Nothing here is real.">Demo</span>
+        <% end %>
       </div>
     </header>
     <aside id="sidebar">
       <%= render partial: 'layouts/nav' %>
     </aside>
     <main id="content">
+      <%= render partial: 'layouts/demo_banner' %>
       <%= render partial: 'layouts/masquerade_banner' %>
       <section id="primary">
         <%= yield %>
