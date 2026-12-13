@@ -289,7 +289,6 @@ GEM
       actionpack (>= 6.1)
       activesupport (>= 6.1)
       sprockets (>= 3.0.0)
-    sqlite3 (1.6.3-x86_64-linux)
     sshkit (1.21.5)
       net-scp (>= 1.1.2)
       net-ssh (>= 2.8.0)
@@ -342,13 +341,12 @@ DEPENDENCIES
   rspec-rails
   sass-rails (>= 6)
   sidekiq
-  sqlite3
   turbolinks (~> 5)
   tzinfo-data
   web-console (>= 3.3.0)
 
 RUBY VERSION
-   ruby 3.1.2p20
+   ruby 3.4.13p195
 
 BUNDLED WITH
-   2.3.17
+   2.6.9

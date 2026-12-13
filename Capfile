@@ -43,7 +43,7 @@ require 'capistrano/passenger'
 require 'capistrano/rbenv'
 
 set :rbenv_type, :user
-set :rbenv_ruby, '3.1.2'
+set :rbenv_ruby, '3.4.13'
 
 
 require 'capistrano/sidekiq'

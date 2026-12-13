@@ -66,7 +66,7 @@ class Course < ApplicationRecord
                created_canvas_courses: [],
                created_canvas_sections: [],
                enrolled_canvas_users: [] }
-    description = ""
+    description = +""
 
     # detect existing Canvas sections
     self.sections.where(canvas_id: nil).each do |s|
@@ -232,7 +232,7 @@ class Course < ApplicationRecord
 
     # create logs
     unless options[:quiet]
-      description = ""
+      description = +""
       if result[:detected_canvas_enrollments].any?
         description << "Detected #{result[:detected_canvas_enrollments].size} existing Canvas enrollments. "
       end
@@ -263,7 +263,7 @@ class Course < ApplicationRecord
   def self.sync_canvas_courses
     puts "Syncing Canvas Courses..."
     result = { updated_sections: [], created_canvas_courses: [], created_canvas_sections: [] }
-    description = ""
+    description = +""
 
     Course.where(sync_course: true).each do |c|
       increment = c.sync_with_canvas quiet: true

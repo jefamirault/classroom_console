@@ -98,7 +98,7 @@ class Section < ApplicationRecord
 
     # create logs
     unless options[:quiet]
-      description = ""
+      description = +""
       if result[:detected_canvas_enrollments].any?
         description << "Detected #{result[:detected_canvas_enrollments].size} existing Canvas enrollments. "
       end
@@ -274,7 +274,7 @@ class Section < ApplicationRecord
     # Skip wihout valid Section SIS ID
     return nil if id.nil? || id < 1
 
-    if id.class != Fixnum
+    unless id.is_a?(Integer)
       raise "Error parsing Section json, ID must be a number"
     end
 
@@ -381,7 +381,7 @@ class Section < ApplicationRecord
       #  Newly detected enrollment, create user if they do not exist, add user to section
         user = User.create_with(name: student['Name'], email: nil).find_or_create_by(sis_id: sis_user_id)
         if user.new_record?
-          if user.sis_id.class != Fixnum || user.sis_id < 1
+          if !user.sis_id.is_a?(Integer) || user.sis_id < 1
             raise 'Cannot create user without valid SIS_ID'
           end
           if user.name.class != String

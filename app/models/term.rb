@@ -10,7 +10,7 @@ class Term < ApplicationRecord
     result1 = Term.refresh_sis_terms
     result2 = Term.match_canvas_terms
 
-    description = ""
+    description = +""
     if result1[:updated_terms].any?
       description << "Detected start/end times for #{result1[:updated_terms].size} terms. "
     end
