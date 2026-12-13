@@ -26,8 +26,6 @@ module ClassroomConsole
     # load_defaults 6.0 implies the 6.1 cache format, which Rails 7.2 drops.
     # The 7.1 format still reads entries written in the older ones.
     config.active_support.cache_format_version = 7.1
-    # The Rails 8.1 behavior; the app itself never calls to_time.
-    config.active_support.to_time_preserves_timezone = :zone
     config.exceptions_app = self.routes
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration can go into files in config/initializers
