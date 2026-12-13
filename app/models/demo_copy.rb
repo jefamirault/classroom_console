@@ -22,7 +22,7 @@ class DemoCopy < ApplicationRecord
   # Serializes creating and pruning copies across processes.
   LOCK_KEY = 0x64656d6f # "demo"
 
-  enum status: { pending: 'pending', building: 'building', ready: 'ready', failed: 'failed' }
+  enum :status, { pending: 'pending', building: 'building', ready: 'ready', failed: 'failed' }
 
   scope :expired, lambda {
     where(status: 'ready').where('last_used_at < ?', IDLE_LIMIT.ago)
