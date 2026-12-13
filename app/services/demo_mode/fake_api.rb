@@ -18,6 +18,7 @@ module DemoMode
     end
 
     def response
+      return fault_response if fault
       routes.each do |verb, pattern, action|
         next unless verb == @request.method
         match = pattern.match(@path)
@@ -32,6 +33,16 @@ module DemoMode
       @body ||= @request.body.present? ? JSON.parse(@request.body) : {}
     rescue JSON::ParserError
       @body = {}
+    end
+
+    # A failure DemoMode::Simulator injected for the next request to this path.
+    def fault
+      @fault ||= records('fault').with_data('method', @request.method).with_data('path', @path).first
+    end
+
+    def fault_response
+      fault.destroy!
+      not_found
     end
 
     def records(kind)

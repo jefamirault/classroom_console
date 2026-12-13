@@ -1,8 +1,15 @@
 namespace :demo do
-  desc 'Wipe the database and load a demo scenario (DEMO_MODE=true only). Scenarios: small_school, two_block'
-  task :reset, [:scenario] => :environment do |_task, args|
-    scenario = args[:scenario].presence || DemoMode::Scenario::DEFAULT
-    DemoMode.reset!(scenario)
-    puts "Loaded demo scenario: #{scenario}"
+  desc 'Drop expired demo copies, and the least recently used past the cap (DEMO_MODE=true only)'
+  task cleanup: :environment do
+    abort 'demo:cleanup only runs with DEMO_MODE=true' unless DemoMode.enabled?
+    DemoCopy.prune!
+    puts "#{DemoCopy.count} demo copies remain"
+  end
+
+  desc "Drop every visitor's demo copy (DEMO_MODE=true only)"
+  task clear: :environment do
+    abort 'demo:clear only runs with DEMO_MODE=true' unless DemoMode.enabled?
+    DemoCopy.clear!
+    puts 'Dropped all demo copies'
   end
 end

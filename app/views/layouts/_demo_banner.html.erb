@@ -2,11 +2,13 @@
   <div id="demoBanner">
     <div class="demoMessage">
       <strong>You're using a demo.</strong>
-      Everyone and everything here is made up, the Canvas and Blackbaud connections are simulated, and resetting the demo erases any changes.
+      Everyone and everything here is made up, and the Canvas and Blackbaud connections are simulated.
+      While you browse, simulated grading and enrollment activity keeps syncing in.
+      This copy is yours alone: resetting it erases your changes, and it's deleted after 2 hours unused.
     </div>
     <%= form_with url: demo_reset_path, method: :post, local: true, class: 'demoReset' do |form| %>
       <%= form.select :scenario, DemoMode::Scenario.options, {}, class: 'custom-select custom-select-sm' %>
-      <%= form.submit 'Reset demo', class: 'btn btn-sm btn-light slow', data: { confirm: 'Replace all demo data with a fresh copy of this scenario?' } %>
+      <%= form.submit 'Reset demo', class: 'btn btn-sm btn-light slow', data: { confirm: 'Replace your demo data with a fresh copy of this scenario?' } %>
     <% end %>
     <% if flash[:demo] %>
       <div class="demoNotice"><%= flash[:demo] %></div>

@@ -47,6 +47,7 @@ Rails.application.routes.draw do
   delete 'masquerade', to: 'masquerades#destroy', as: 'stop_masquerade'
 
   if DemoMode.enabled?
+    get 'demo/start', to: 'demos#start', as: 'demo_start'
     post 'demo/reset', to: 'demos#reset', as: 'demo_reset'
   end
 

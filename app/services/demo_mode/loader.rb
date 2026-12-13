@@ -3,7 +3,8 @@ module DemoMode
   # sync code against the fake APIs, so the demo starts with the Events, Logs
   # and grade history a school would have after its first sync.
   class Loader
-    KEEP_TABLES = %w[schema_migrations ar_internal_metadata].freeze
+    # demo_copies is DemoCopy's bookkeeping, in the public schema.
+    KEEP_TABLES = %w[schema_migrations ar_internal_metadata demo_copies].freeze
 
     def initialize(scenario)
       @scenario = scenario
