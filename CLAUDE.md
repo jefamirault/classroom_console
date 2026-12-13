@@ -137,8 +137,8 @@ Managed via **Sidekiq** (Redis-backed):
 
 ## Development Environment
 
-- **Ruby**: 3.1.2
-- **Rails**: 7.0.3+
+- **Ruby**: 3.4.13 (mise locally, rbenv on the server; pinned in `.ruby-version`, `mise.toml`, `Gemfile` and `Capfile`)
+- **Rails**: 8.1 (still on `config.load_defaults 6.0`)
 - **Database**: PostgreSQL (configurable)
 - **Frontend**: Importmap-Rails, Turbolinks, Sass
 - **Testing**: RSpec with FactoryBot

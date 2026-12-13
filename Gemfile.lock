@@ -191,7 +191,7 @@ GEM
     pry (0.14.2)
       coderay (~> 1.1)
       method_source (~> 1.0)
-    puma (4.3.12)
+    puma (8.2.0)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -338,7 +338,7 @@ DEPENDENCIES
   jbuilder (~> 2.7)
   pg
   pry
-  puma (~> 4.1)
+  puma (>= 5.0)
   rails (~> 8.1.0)
   rspec-rails
   sass-rails (>= 6)
