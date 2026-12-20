@@ -14,3 +14,9 @@ server demo_ip, user: ENV.fetch('DEMO_DEPLOY_USER', ENV['DEPLOY_USER']), roles: 
 # The app reads no Rails credentials, and the demo server must never hold
 # production's key: SECRET_KEY_BASE and the rest come from .rbenv-vars instead.
 set :linked_files, []
+
+# The stage is called demo, but the app runs RAILS_ENV=production. Without
+# this, capistrano-sidekiq writes `sidekiq -e demo` into the systemd unit
+# (it falls back to the stage name) and Sidekiq crash-loops on boot.
+set :rails_env, 'production'
+set :sidekiq_env, 'production'
