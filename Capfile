@@ -46,6 +46,9 @@ set :rbenv_type, :user
 set :rbenv_ruby, '3.4.13'
 
 
+# capistrano-sidekiq 2.3 uses StringIO without requiring it; sshkit 1.25 no
+# longer loads it either, so sidekiq:install fails with NameError without this.
+require 'stringio'
 require 'capistrano/sidekiq'
 # Default sidekiq tasks
 install_plugin Capistrano::Sidekiq
