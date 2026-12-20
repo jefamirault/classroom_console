@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_04_26_153436) do
+ActiveRecord::Schema[7.0].define(version: 2026_10_11_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -52,6 +52,33 @@ ActiveRecord::Schema[7.0].define(version: 2026_04_26_153436) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "sections_count", default: 0, null: false
+  end
+
+  create_table "demo_copies", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "schema_name", null: false
+    t.string "scenario", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "schema_version", null: false
+    t.string "ip_digest"
+    t.datetime "last_used_at", null: false
+    t.datetime "last_simulated_at"
+    t.datetime "built_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ip_digest", "created_at"], name: "index_demo_copies_on_ip_digest_and_created_at"
+    t.index ["last_used_at"], name: "index_demo_copies_on_last_used_at"
+    t.index ["schema_name"], name: "index_demo_copies_on_schema_name", unique: true
+    t.index ["token"], name: "index_demo_copies_on_token", unique: true
+  end
+
+  create_table "demo_records", force: :cascade do |t|
+    t.string "system", null: false
+    t.string "kind", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["system", "kind"], name: "index_demo_records_on_system_and_kind"
   end
 
   create_table "enrollments", force: :cascade do |t|

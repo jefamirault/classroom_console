@@ -4,7 +4,7 @@ class Enrollment < ApplicationRecord
   has_one :assignment, through: :section
   has_one :course, through: :section
 
-  enum role: { student: 0, teacher: 1 }
+  enum :role, { student: 0, teacher: 1 }
 
   validates :user, :section, presence: true
 

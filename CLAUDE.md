@@ -68,6 +68,19 @@ User.sync_canvas_users
 ### SKY APIs (Future Phase)
 - Planned but not yet integrated
 
+### Demo Mode (issue #8)
+- **Enable**: `DEMO_MODE=true`, in the web server and Sidekiq environments both. Only on a disposable instance.
+- **Fake APIs**: `lib/demo_http_interceptor.rb` is prepended to `Net::HTTP` (`config/initializers/demo_mode.rb`). Requests to `canvas.demo.invalid`, `oncampus.demo.invalid` and `oneroster.demo.invalid` are answered in process by `DemoMode::FakeCanvas`, `FakeOnCampus` and `FakeOneRoster` (`app/services/demo_mode/`). Every other host raises `DemoMode::OutboundRequestBlocked`. Fake API state lives in the `demo_records` table.
+- **Mock data**: `DemoMode::Scenario` presets (`small_school`, `two_block`). `DemoMode::Loader` wipes the current schema's tables, seeds the fake APIs, then runs the real sync code, so Events, Logs and GradeChanges come from real code paths.
+- **Per-visitor copies**: each visitor gets their own Postgres schema (`demo_<hex>`) holding every table, `demo_records` included, built from `db/schema.rb` plus the default scenario. `DemoCopy` (table `public.demo_copies`, always in the public schema) tracks them, keyed by a signed `demo_copy` cookie. `lib/demo_copy_switcher.rb` (middleware) sets each request's `search_path` to the visitor's copy and sends visitors without one to `GET /demo/start` (`DemosController#start`), which builds it behind a wait page. Models and sync code are unchanged.
+  - Copies expire after 2 hours idle, a build stuck for 5 minutes, or a `db/schema.rb` version change (so deploying a migration retires old copies). At most 50 exist; the least recently used goes first. Pruning happens whenever a copy is created; `rails demo:cleanup` does it on demand and `rails demo:clear` drops all copies.
+  - Creation is rate-limited per IP (5/hour) and overall (30/10 minutes) in `DemoCopy::RATE_LIMITS`.
+  - Jobs: `ApplicationJob` records the copy a job was enqueued from (`demo_schema` in the job data) and runs it there, or drops it if the copy is gone.
+- **Simulated activity**: while a visitor browses, `DemoCopy#visited!` enqueues `DemoActivityJob` at most every 3 minutes. `DemoMode::Simulator` changes a few Canvas grades, sometimes adds a transfer student in OnCampus, and sometimes makes Canvas fail one roster request (a one-shot `fault` DemoRecord, which sync turns into a quarantine; one at a time), then runs the real sync code on the affected sections. Needs Sidekiq running. Drops aren't simulated: sync ignores enrollments removed from OnCampus.
+- **Reset**: the "Reset demo" button in the demo banner (`POST /demo/reset`) reloads only that visitor's copy. Demo routes are only drawn in demo mode.
+- **Auth**: every visitor is signed in as their copy's demo admin (`DemoMode.admin_user`). `/admin` settings are read-only.
+- **Testing**: stub `DemoMode.enabled?`, call `Rails.application.reload_routes!`, and `Net::HTTP.prepend DemoHttpInterceptor` (see `spec/requests/demos_spec.rb`).
+
 ## Background Jobs
 
 Managed via **Sidekiq** (Redis-backed):
@@ -101,7 +114,7 @@ Managed via **Sidekiq** (Redis-backed):
 - `/terms`: Manage terms
 - `/admin`: Configuration (API credentials, settings)
 - `/on_api`: Debug view for ON API responses (GET endpoints only)
-- `/verify`: Public verification endpoint
+- `/public` (also the root page): Public verification endpoint (`VerifyController`)
 - Sidekiq dashboard: Monitor background jobs
 
 ## Typical Year Setup
@@ -124,8 +137,8 @@ Managed via **Sidekiq** (Redis-backed):
 
 ## Development Environment
 
-- **Ruby**: 3.1.2
-- **Rails**: 7.0.3+
+- **Ruby**: 3.4.13 (mise locally, rbenv on the server; pinned in `.ruby-version`, `mise.toml`, `Gemfile` and `Capfile`)
+- **Rails**: 8.1 (still on `config.load_defaults 6.0`)
 - **Database**: PostgreSQL (configurable)
 - **Frontend**: Importmap-Rails, Turbolinks, Sass
 - **Testing**: RSpec with FactoryBot
@@ -156,6 +169,7 @@ Copy `.env.example` to `.env` and fill in your institution's values:
 - **ON_API_USERNAME**, **ON_API_KEY**, **ON_API_SECRET**: OnCampus API credentials
 - **ONEROSTER_KEY** / **ONEROSTER_SECRET**: OneRoster credentials (for future migration)
 - **PRODUCTION_IP**, **DEPLOY_USER**: Deployment configuration (for Capistrano)
+- **DEMO_IP**, **DEMO_DEPLOY_USER**: the public demo droplet (`cap demo`)
 
 See `.env.example` for a complete template.
 
@@ -254,8 +268,10 @@ See `config/deploy.rb` and `admin_settings` table for credential handling improv
 
 ### Deploy changes
 ```bash
-cap production deploy
+cap production deploy   # production (PRODUCTION_IP)
+cap demo deploy         # public demo droplet (DEMO_IP), real mode with fake data
 ```
+The `demo` stage (`config/deploy/demo.rb`) refuses to run if `DEMO_IP` equals `PRODUCTION_IP`, and links no credentials key: the demo gets its secrets from `.rbenv-vars`. Server setup for the demo droplet (nginx, Postgres, `.rbenv-vars`) lives outside this repo.
 
 ## Migration Roadmap
 

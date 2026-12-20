@@ -10,7 +10,7 @@ class SyncSubscriptionsJob < ApplicationJob
     if options[:sync_profile_id]
       puts "Syncing a single profile: #{options[:sync_profile_id]}"
       # TODO: sanitize params
-      # raise 'Invalid ID for Sync' if options[:sync_profile_id].class != Fixnum
+      # raise 'Invalid ID for Sync' if !options[:sync_profile_id].is_a?(Integer)
       SyncProfile.find(options[:sync_profile_id]).subscriptions.where(enabled: true).each &:sync
     else
       puts 'Syncing everything...'

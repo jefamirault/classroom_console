@@ -46,6 +46,11 @@ Rails.application.routes.draw do
   post 'masquerade/:user_id', to: 'masquerades#create', as: 'masquerade'
   delete 'masquerade', to: 'masquerades#destroy', as: 'stop_masquerade'
 
+  if DemoMode.enabled?
+    get 'demo/start', to: 'demos#start', as: 'demo_start'
+    post 'demo/reset', to: 'demos#reset', as: 'demo_reset'
+  end
+
   if Rails.env.development?
     get 'dev/login', to: 'dev_logins#index', as: 'dev_logins'
     post 'dev/login(/:user_id)', to: 'dev_logins#create', as: 'dev_login'
@@ -67,8 +72,6 @@ Rails.application.routes.draw do
   root to: 'verify#index'
 
   get 'assignments', to: 'assignments#index', as: 'assignments'
-
-  get 'generate_sample_data', to: 'courses#generate_sample_data', as: 'generate_sample_data'
 
   get 'diagnostic', to: 'diagnostic#index'
   get 'diagnostic_user', to: 'diagnostic#user'

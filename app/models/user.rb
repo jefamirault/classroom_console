@@ -25,7 +25,7 @@ class User < ApplicationRecord
   def self.sync_canvas_users
     puts "Syncing Canvas Users..."
     result = { detected_canvas_users: [], created_canvas_users: [] }
-    description = ""
+    description = +""
 
     result[:detected_canvas_users] += User.refresh_canvas_users[:detected_canvas_users]
     result[:created_canvas_users] += User.create_missing_canvas_users[:created_canvas_users]

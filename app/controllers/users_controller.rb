@@ -2,7 +2,6 @@ include CanvasApiHelper
 
 class UsersController < ApplicationController
 
-  before_action :authenticate_user!, if: -> { !demo_mode? }
   before_action :set_user, only: [:show, :edit, :update, :destroy]
 
   def index
