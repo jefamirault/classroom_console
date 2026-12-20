@@ -97,7 +97,7 @@ Managed via **Sidekiq** (Redis-backed):
 
 ## Web Interface
 
-**Authentication**: Devise (email + password)
+**Authentication**: Devise (email + password). There is **no self sign-up**: `config/routes.rb` skips Devise's registration routes and draws back only `users/edit` + `PUT/PATCH users` ("My Account"). Admins create accounts in `rails console`. `User` keeps `:registerable` only because Devise's edit/update actions need its helpers; never re-add the sign-up or delete routes (sign-up signs the new user straight in, and `login_enabled` only decides whether a password is required, so an open sign-up exposes every student record). `spec/requests/registrations_spec.rb` guards this.
 
 ### Key Pages
 
@@ -151,27 +151,25 @@ Managed via **Sidekiq** (Redis-backed):
 git clone https://github.com/jefamirault/classroom_console.git
 cd classroom_console
 bundle
-cp .env.example .env
-# Edit .env with your institution's values
-rails db:create
-rails s
-# Visit localhost:3000
+cp .env.example .env     # DATABASE_USER/PASSWORD; empty = peer auth
+bin/rails db:create db:schema:load
+bin/rails s              # localhost:3000; /dev/login signs in without a password
+# API credentials: enter them on /admin
 ```
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` and fill in your institution's values:
+**Canvas, OnCampus and OneRoster credentials are not environment variables.** They're entered on `/admin` and stored in `admin_settings` (`AdminSetting`), so nothing in the code reads `CANVAS_*`, `ON_API_*` or `ONEROSTER_*` from ENV. Don't add such variables to `.env.example`.
 
-- **DATABASE_USER** / **DATABASE_PASSWORD**: PostgreSQL credentials
-- **CANVAS_PATH**: Canvas instance URL (e.g., `https://institution.instructure.com`)
-- **CANVAS_ACCESS_TOKEN**: Canvas API token
-- **ON_API_PATH**: OnCampus/Blackbaud API endpoint
-- **ON_API_USERNAME**, **ON_API_KEY**, **ON_API_SECRET**: OnCampus API credentials
-- **ONEROSTER_KEY** / **ONEROSTER_SECRET**: OneRoster credentials (for future migration)
-- **PRODUCTION_IP**, **DEPLOY_USER**: Deployment configuration (for Capistrano)
-- **DEMO_IP**, **DEMO_DEPLOY_USER**: the public demo droplet (`cap demo`)
+The variables the app does read (development: `.env` via dotenv; production: `.rbenv-vars` on the server):
 
-See `.env.example` for a complete template.
+- **DATABASE_USER** / **DATABASE_PASSWORD**: PostgreSQL credentials (plus `PGHOST=localhost` in production, for password auth over TCP)
+- **SECRET_KEY_BASE**, **DOMAIN** (mailer links), **SMTP_USER** / **SMTP_PASSWORD** / **SMTP_DOMAIN**: production
+- **DEMO_MODE**: demo mode, see above
+- **REDIS_URL** (Action Cable, optional), **RAILS_MAX_THREADS** (DB pool, optional)
+- Capistrano, local `.env` only: **DEPLOY_USER**, **PRODUCTION_IP**, **STAGING_IP**, **DEMO_IP**, **DEMO_DEPLOY_USER**
+
+See `.env.example` and the README's Production section.
 
 ## Key Files Map
 
@@ -289,21 +287,21 @@ This codebase is open source and designed to be reusable by other institutions. 
 1. **Never hard-code institution-specific values**
    - No IP addresses, domain names, Canvas URLs, or OnCampus endpoints
    - No usernames, API keys, or tokens
-   - All configuration must come from environment variables
+   - Deploy and server settings come from environment variables (`.env` locally, `.rbenv-vars` on the server); API credentials are entered on `/admin`
 
 2. **Update deploy configuration when forking**
    - Edit `config/deploy.rb` line 7 to point to your fork: `set :repo_url, "https://github.com/YOUR_ORG/classroom_console.git"`
    - Ensure `.rbenv-vars` is created on your production server with real credentials (never commit this)
 
 3. **Environment variables are your responsibility**
-   - Copy `.env.example` to `.env` and fill with your institution's values
+   - Copy `.env.example` to `.env` and fill in the database and deploy values
    - `.env` is in `.gitignore` — it's safe to use for development but never commit it
    - Production credentials go in `.rbenv-vars` on the server
 
 4. **Secrets management**
    - Rails encrypted credentials are in `config/credentials.yml.enc` (encrypted, safe to commit)
    - Database credentials: use environment variables only
-   - API tokens: store in environment variables or `.rbenv-vars`, never in code
+   - API tokens: entered on `/admin` and stored in the database (see below), never in code or git
 
 ### Sensitive Data Handling
 
@@ -311,4 +309,4 @@ This codebase is open source and designed to be reusable by other institutions. 
 
 ---
 
-**Last updated**: April 2026 | **Current branch**: main
+**Last updated**: December 2026 | **Current branch**: main
