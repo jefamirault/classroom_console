@@ -55,7 +55,7 @@ gem 'capistrano-passenger', '~> 0.2.0'
 gem 'capistrano-rbenv', '~> 2.1', '>= 2.1.4'
 gem 'capistrano-sidekiq', group: :development
 
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 
 gem 'sidekiq', '~> 7.3'
 

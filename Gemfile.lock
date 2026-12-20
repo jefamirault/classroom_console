@@ -110,10 +110,10 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.9)
     date (3.7.0)
-    devise (4.9.4)
+    devise (5.0.4)
       bcrypt (~> 3.0)
       orm_adapter (~> 0.1)
-      railties (>= 4.1.0)
+      railties (>= 7.0)
       responders
       warden (~> 1.2.3)
     diff-lcs (1.6.2)
@@ -340,7 +340,7 @@ DEPENDENCIES
   capistrano-rails (~> 1.4)
   capistrano-rbenv (~> 2.1, >= 2.1.4)
   capistrano-sidekiq
-  devise (~> 4.9)
+  devise (~> 5.0)
   dotenv-rails
   ed25519
   factory_bot_rails
