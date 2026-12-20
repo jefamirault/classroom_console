@@ -169,6 +169,7 @@ Copy `.env.example` to `.env` and fill in your institution's values:
 - **ON_API_USERNAME**, **ON_API_KEY**, **ON_API_SECRET**: OnCampus API credentials
 - **ONEROSTER_KEY** / **ONEROSTER_SECRET**: OneRoster credentials (for future migration)
 - **PRODUCTION_IP**, **DEPLOY_USER**: Deployment configuration (for Capistrano)
+- **DEMO_IP**, **DEMO_DEPLOY_USER**: the public demo droplet (`cap demo`)
 
 See `.env.example` for a complete template.
 
@@ -267,8 +268,10 @@ See `config/deploy.rb` and `admin_settings` table for credential handling improv
 
 ### Deploy changes
 ```bash
-cap production deploy
+cap production deploy   # production (PRODUCTION_IP)
+cap demo deploy         # public demo droplet (DEMO_IP), real mode with fake data
 ```
+The `demo` stage (`config/deploy/demo.rb`) refuses to run if `DEMO_IP` equals `PRODUCTION_IP`, and links no credentials key: the demo gets its secrets from `.rbenv-vars`. Server setup for the demo droplet (nginx, Postgres, `.rbenv-vars`) lives outside this repo.
 
 ## Migration Roadmap
 
