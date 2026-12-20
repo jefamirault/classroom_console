@@ -114,7 +114,7 @@ Managed via **Sidekiq** (Redis-backed):
 - `/terms`: Manage terms
 - `/admin`: Configuration (API credentials, settings)
 - `/on_api`: Debug view for ON API responses (GET endpoints only)
-- `/verify`: Public verification endpoint
+- `/public` (also the root page): Public verification endpoint (`VerifyController`)
 - Sidekiq dashboard: Monitor background jobs
 
 ## Typical Year Setup
