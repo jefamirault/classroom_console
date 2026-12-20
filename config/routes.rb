@@ -32,16 +32,17 @@ Rails.application.routes.draw do
 
   devise_scope :user do
     get "/sign_in" => "devise/sessions#new" # custom path to login/sign_in
-    # get "/sign_up" => "devise/registrations#new", as: "new_user_registration" # custom path to sign_up/registration
   end
 
-  # devise_for :users, :skip => [:registrations]
-  # as :user do
-  #   get 'users/edit' => 'devise/registrations#edit', :as => 'edit_user_registration'
-  #   put 'users' => 'devise/registrations#update', :as => 'user_registration'
-  # end
-
-  devise_for :users
+  # No self sign-up: Devise's registration routes would let anyone create an
+  # account and be signed in at once. Accounts are created by an admin (in
+  # rails console). Users keep "My Account" (edit their own email/password).
+  devise_for :users, skip: :registrations
+  devise_scope :user do
+    get   'users/edit' => 'devise/registrations#edit',   as: 'edit_user_registration'
+    put   'users'      => 'devise/registrations#update', as: 'user_registration'
+    patch 'users'      => 'devise/registrations#update'
+  end
   resources :users
   post 'masquerade/:user_id', to: 'masquerades#create', as: 'masquerade'
   delete 'masquerade', to: 'masquerades#destroy', as: 'stop_masquerade'
